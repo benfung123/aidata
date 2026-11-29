@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { Noto_Sans_TC } from 'next/font/google';
 import Link from 'next/link';
 import './globals.css';
@@ -77,6 +78,7 @@ export default async function RootLayout({
             </div>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
