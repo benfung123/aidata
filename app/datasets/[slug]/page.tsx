@@ -219,6 +219,8 @@ export default async function DatasetDetailPage({
           <div className="mt-4 space-y-6">
             <SeriesChartToggle
               lang={lang}
+              slug={dataset.slug}
+              chartLabels={dict.detail.chart}
               levelLabel={dict.detail.chartLevel}
               yoyLabel={dict.detail.chartYoy}
               levels={chartBundle

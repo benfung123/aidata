@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import SeriesChart, { type ChartSeriesInput } from './SeriesChart';
+import SeriesChart, { type ChartLabels, type ChartSeriesInput } from './SeriesChart';
 
 interface Props {
   levels: ChartSeriesInput[];
@@ -10,9 +10,21 @@ interface Props {
   levelLabel: string;
   yoyLabel: string;
   lang: 'en' | 'zh';
+  /** dataset slug — used in the exported PNG filename */
+  slug: string;
+  /** range-pill + download labels from the i18n dict */
+  chartLabels: ChartLabels;
 }
 
-export default function SeriesChartToggle({ levels, yoy, levelLabel, yoyLabel, lang }: Props) {
+export default function SeriesChartToggle({
+  levels,
+  yoy,
+  levelLabel,
+  yoyLabel,
+  lang,
+  slug,
+  chartLabels,
+}: Props) {
   const hasYoy = !!yoy && yoy.length > 0;
   const [mode, setMode] = useState<'level' | 'yoy'>('level');
 
@@ -45,7 +57,12 @@ export default function SeriesChartToggle({ levels, yoy, levelLabel, yoyLabel, l
           </button>
         </div>
       )}
-      <SeriesChart lang={lang} series={mode === 'yoy' && hasYoy ? (yoy as ChartSeriesInput[]) : levels} />
+      <SeriesChart
+        lang={lang}
+        slug={slug}
+        labels={chartLabels}
+        series={mode === 'yoy' && hasYoy ? (yoy as ChartSeriesInput[]) : levels}
+      />
     </div>
   );
 }

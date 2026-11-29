@@ -69,7 +69,16 @@
     "points": "數據點",
     "dataCsvLink": "下載 CSV",
     "chartLevel": "水平值",
-    "chartYoy": "同比 %"
+    "chartYoy": "同比 %",
+    "chart": {
+      "range6m": "6個月",
+      "range1y": "1年",
+      "range2y": "2年",
+      "range5y": "5年",
+      "range10y": "10年",
+      "rangeAll": "全部",
+      "downloadPng": "下載 PNG"
+    }
   },
   "organizations": {
     "title": "機構",

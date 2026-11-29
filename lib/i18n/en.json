@@ -69,7 +69,16 @@
     "points": "points",
     "dataCsvLink": "Download CSV",
     "chartLevel": "Levels",
-    "chartYoy": "YoY %"
+    "chartYoy": "YoY %",
+    "chart": {
+      "range6m": "6M",
+      "range1y": "1Y",
+      "range2y": "2Y",
+      "range5y": "5Y",
+      "range10y": "10Y",
+      "rangeAll": "All",
+      "downloadPng": "Download PNG"
+    }
   },
   "organizations": {
     "title": "Organizations",
