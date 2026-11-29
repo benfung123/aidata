@@ -77,6 +77,18 @@ const getApiSeriesBundle = cachedFetch(
   300,
 );
 
+const JSON_MAX_LIMIT = 5000;
+const CSV_MAX_LIMIT = 20000;
+
+// Quantize the requested limit into fixed buckets so cache keys stay stable:
+// a random attacker-supplied limit can no longer force fresh full-DB scans.
+function bucketLimit(requested: number, isCsv: boolean): number {
+  const max = isCsv ? CSV_MAX_LIMIT : JSON_MAX_LIMIT;
+  const capped = Math.min(Math.max(requested, 1), max);
+  for (const b of [100, 500, 1000, 5000, 20000]) if (capped <= b) return b;
+  return max;
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
@@ -84,13 +96,10 @@ export async function GET(
   const { slug } = await params;
   const limitParam = request.nextUrl.searchParams.get('limit');
   const isCsv = request.nextUrl.searchParams.get('format') === 'csv';
-  // JSON: default 500/series (API consumers page through); CSV export: all rows
-  const maxCap = isCsv ? 200000 : 20000;
-  const fallback = isCsv ? maxCap : 500;
-  const perSeries = Math.min(
-    Math.max(parseInt(limitParam ?? String(fallback), 10) || fallback, 1),
-    maxCap,
-  );
+  // JSON: default 500/series (API consumers page through); CSV export: up to 20000
+  const fallback = isCsv ? CSV_MAX_LIMIT : 500;
+  const parsed = limitParam ? parseInt(limitParam, 10) : NaN;
+  const perSeries = bucketLimit(Number.isFinite(parsed) ? parsed : fallback, isCsv);
 
   const supabase = await getPublicSupabase();
 
