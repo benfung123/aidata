@@ -1,12 +1,22 @@
 // MAS (Singapore) — Singapore Overnight Rate Average (SORA), daily.
-// Source: MAS datastore API (legacy open-data endpoint, no key required).
+// Source: MAS eservices "Domestic Interest Rates" dataset (official page below).
+// ⚠ Verified 2026-11-30 (Mon, weekday check per 2026-11-28 weekend-maintenance note):
+//   the legacy datastore JSON API is DECOMMISSIONED —
 //   GET https://eservices.mas.gov.sg/api/action/datastore/search.json?resource_id=…
-// ⚠ Verified partially 2026-11-28 (Saturday): eservices.mas.gov.sg serves a maintenance
-//   page on weekends — retry on a weekday before declaring the endpoint dead.
-//   The SORA resource_id still needs one weekday confirmation; set it via env:
-//     MAS_SORA_RESOURCE_ID  (datastore resource id for the Domestic Interest Rates dataset)
-//     MAS_SORA_FIELD        (default "sora" — overnight SORA)
-//     MAS_SORA_3M_FIELD     (default "comp_sora_3m" — 3-month compounded SORA)
+//   returns HTTP 200 but serves a static maintenance failover page (/failover/eservices/);
+//   /api/action/datastore/search and /api/3/action/datastore_search return 404.
+//   No datastore resource_id exists to verify — old ids in blog posts (5f2b18a8-…,
+//   95932927-…) hit the same dead path. Do NOT set MAS_SORA_RESOURCE_ID from those.
+// Working no-key source, curl-verified 2026-11-30: the page's own WebForms CSV download —
+//   fresh GET the page, then POST form fields (__VIEWSTATE, __EVENTVALIDATION,
+//   StartYearDropDownList/EndYearDropDownList=2005..2026, ColumnsCheckBoxList$13=on [SORA],
+//   $16 [3-month compounded], Button2=Download) → text/csv "Domestic Interest Rates.csv".
+//   5,374 daily rows 2005-07-01→2026-11-27; columns: SORA Value Date (year/month/day),
+//   SORA Publication Date, SORA, Compound SORA - 3 month.
+// APIMG portal (eservices.mas.gov.sg/apimg-portal) lists replacement APIs but requires a
+//   registered API key; gateway hosts (gateway.mas.gov.sg) do not resolve publicly.
+//   Adapter rework to the CSV source pending Cloud approval — see reports/.
+// Publication: every Singapore business day ~9am (next business day for the prior day's rate).
 // Publication: every Singapore business day ~9am (next business day for the prior day's rate).
 // Note: SOR ceased 2023-06-30; SIBOR (1M/3M) ceased end-2024 — SORA is the sole surviving benchmark.
 import type { Adapter, AdapterSeriesResult, SeriesPoint } from '../lib/types';
